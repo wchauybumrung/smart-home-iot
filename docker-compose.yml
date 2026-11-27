@@ -1,0 +1,61 @@
+services:
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: smarthome-mqtt
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: smarthome-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - smarthome-mongodb-data:/data/db
+    restart: unless-stopped
+
+  collector:
+    build: ./collector
+    container_name: smarthome-collector
+    environment:
+      MQTT_BROKER: mqtt
+      MQTT_PORT: 1883
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: smarthome
+      MONGO_COLLECTION: sensor_data
+    depends_on:
+      - mqtt
+      - mongodb
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    container_name: smarthome-api
+    ports:
+      - "8000:8000"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: smarthome
+      MONGO_COLLECTION: sensor_data
+      MQTT_BROKER: mqtt
+      MQTT_PORT: 1883
+    depends_on:
+      - mongodb
+      - mqtt
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    container_name: smarthome-dashboard
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  smarthome-mongodb-data:
