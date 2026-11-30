@@ -1,4 +1,99 @@
-# Smart Home IoT Project
+# Smart Home IoT Monitoring and Control System
+
+A small end-to-end IoT system: an ESP32 reads environment and safety sensors and publishes them over MQTT; a Python collector stores the readings in MongoDB; a FastAPI backend serves the data and sends commands back; and a web dashboard shows live values and controls a relay and a buzzer. The whole backend runs with Docker Compose.
+
+*Course mini project, 2026. A Thai user/developer manual follows below.*
+
+## Architecture
+
+```text
+Sensors -> ESP32 --MQTT--> Mosquitto broker --> Collector --> MongoDB
+                                  ^                              |
+                                  |                              v
+ESP32 <--MQTT-- FastAPI  <------- Dashboard (web) <------- FastAPI (REST)
+(relay / buzzer)   (commands)
+```
+
+| Service | Role | Port |
+|---|---|---|
+| `mqtt` (Mosquitto) | MQTT broker | 1883 |
+| `mongodb` | Stores sensor readings (`smarthome.sensor_data`) | 27017 |
+| `collector` | Subscribes to MQTT, validates and stores data | - |
+| `api` (FastAPI) | REST API for data and actuator commands | 8000 |
+| `dashboard` (nginx) | Static web dashboard | 8080 |
+
+## Features
+
+- Temperature and humidity (DHT11), motion/object (IR), flame, and light level (LDR) monitoring
+- Relay and buzzer control from the dashboard (ON / OFF via REST + MQTT)
+- ESP32 AUTO mode: the relay turns on when the IR sensor detects a person and the room is dark (LDR thresholds); flame detection triggers the buzzer/LED alarm. Sending ON/OFF puts the output into MANUAL mode
+- The ESP32 publishes a reading every 2 seconds; the collector validates each MQTT message (required fields and types) before saving it
+- One-command start with Docker Compose
+
+## Quick start
+
+Requirements: Docker with Docker Compose.
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+- Dashboard: http://localhost:8080
+- API: http://localhost:8000 (health check: `/api/health`)
+- Stop: `docker compose down`
+
+### ESP32 setup
+
+1. Open `esp32/smart_home_iot/smart_home_iot.ino` in the Arduino IDE (ESP32 board support, libraries: PubSubClient and the DHT sensor library).
+2. Edit the placeholders at the top of the file: `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_SERVER` (IP address of the machine running Docker).
+3. Do not commit your real Wi-Fi credentials.
+4. Upload the sketch to the ESP32.
+
+## API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API check |
+| GET | `/api/health` | API and database health |
+| GET | `/api/sensors/latest` | Latest sensor reading |
+| GET | `/api/sensors` | Sensor readings (`limit` query parameter) |
+| POST | `/api/command` | Send relay / buzzer command (`ON` / `OFF`) |
+
+MQTT topics: `smarthome/sensor/data` (ESP32 to collector) and `smarthome/command` (API to ESP32). Payload formats are in the Thai manual below.
+
+## Hardware
+
+ESP32, DHT11, IR obstacle sensor (LM393), flame sensor, LDR module, 1-channel 5 V relay module, buzzer + LED alarm module. Pin mapping: DHT11 GPIO 4, IR GPIO 27, flame GPIO 25, LDR GPIO 34, relay GPIO 26, buzzer GPIO 33.
+
+## Known limitations
+
+- The dashboard and API only send `ON` / `OFF`. The firmware also accepts an `AUTO` command over MQTT to return an output to AUTO mode, but the API does not expose it yet.
+- For local/demo use only: the MQTT broker allows anonymous connections, MongoDB port 27017 is published, and the dashboard calls `http://localhost:8000`. Add authentication and TLS before any real deployment.
+- The ESP32 waits indefinitely for Wi-Fi at start-up (no timeout).
+- No automated tests.
+
+## Contributors
+
+- Firmware, backend (collector, API), dashboard and Docker setup: Wimonsiri Chauybumrung
+- Hardware wiring: teammate
+
+## Project structure
+
+```text
+smart-home-iot/
+├── docker-compose.yml
+├── mqtt/mosquitto.conf
+├── collector/   (collector.py, Dockerfile, requirements.txt)
+├── api/         (main.py, Dockerfile, requirements.txt)
+├── dashboard/   (index.html, Dockerfile)
+└── esp32/smart_home_iot/smart_home_iot.ino
+```
+
+---
+
+## คู่มือภาษาไทย (Thai manual)
 
 ระบบบ้านอัจฉริยะที่ใช้ ESP32 เป็นตัวควบคุมหลัก รับข้อมูลจาก Sensor ผ่าน Wi-Fi และ MQTT ส่งข้อมูลไปยัง Docker Server เพื่อจัดเก็บใน MongoDB และแสดงผลผ่าน Web Dashboard รวมถึงสามารถส่งคำสั่งจาก Dashboard กลับไปควบคุม Relay และ Buzzer ผ่าน MQTT ได้
 
@@ -315,7 +410,8 @@ smart-home-iot/
 │   ├── index.html
 │   └── Dockerfile
 └── esp32/
-    └── smart_home.ino
+    └── smart_home_iot/
+        └── smart_home_iot.ino
 ```
 
 ## 17. Build
