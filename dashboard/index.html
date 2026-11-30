@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Smart Home IoT Dashboard</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            font-family: Arial, sans-serif;
+
+            background: #f4f7f6;
+
+            color: #333;
+
+        }
+
+
+        header {
+
+            background: #1f3731;
+
+            color: white;
+
+            padding: 25px;
+
+            text-align: center;
+
+        }
+
+
+        header h1 {
+
+            margin: 0;
+
+            font-size: 30px;
+
+        }
+
+
+        header p {
+
+            margin-top: 8px;
+
+            opacity: 0.85;
+
+        }
+
+
+        .container {
+
+            max-width: 1100px;
+
+            margin: 30px auto;
+
+            padding: 0 20px;
+
+        }
+
+
+        .status {
+
+            background: white;
+
+            padding: 15px 20px;
+
+            border-radius: 10px;
+
+            margin-bottom: 25px;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.08);
+
+        }
+
+
+        .status span {
+
+            margin-left: 10px;
+
+            font-weight: bold;
+
+        }
+
+
+        .cards {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(200px, 1fr)
+                );
+
+            gap: 20px;
+
+        }
+
+
+        .card {
+
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 25px;
+
+            text-align: center;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.08);
+
+        }
+
+
+        .card h3 {
+
+            margin-top: 0;
+
+            font-size: 18px;
+
+        }
+
+
+        .value {
+
+            font-size: 30px;
+
+            font-weight: bold;
+
+            margin-top: 15px;
+
+        }
+
+
+        .unit {
+
+            font-size: 18px;
+
+            margin-left: 5px;
+
+        }
+
+
+        .safe {
+
+            color: #2e7d32;
+
+        }
+
+
+        .warning {
+
+            color: #d32f2f;
+
+        }
+
+
+        /* ===================================
+           Control Section
+        =================================== */
+
+        .control-section {
+
+            margin-top: 30px;
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.08);
+
+        }
+
+
+        .control-section h2 {
+
+            margin-top: 0;
+
+            text-align: center;
+
+            color: #1f3731;
+
+        }
+
+
+        .control-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(250px, 1fr)
+                );
+
+            gap: 20px;
+
+        }
+
+
+        .control-card {
+
+            border: 1px solid #ddd;
+
+            border-radius: 10px;
+
+            padding: 20px;
+
+            text-align: center;
+
+        }
+
+
+        .control-card h3 {
+
+            margin-top: 0;
+
+        }
+
+
+        .button-group {
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            margin-top: 15px;
+
+        }
+
+
+        .control-button {
+
+            border: none;
+
+            padding: 12px 25px;
+
+            border-radius: 8px;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+
+        .on-button {
+
+            background: #2e7d32;
+
+            color: white;
+
+        }
+
+
+        .off-button {
+
+            background: #d32f2f;
+
+            color: white;
+
+        }
+
+
+        .control-button:hover {
+
+            opacity: 0.85;
+
+        }
+
+
+        .command-status {
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            font-weight: bold;
+
+            min-height: 24px;
+
+        }
+
+
+        .footer {
+
+            margin-top: 30px;
+
+            background: white;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            text-align: center;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.08);
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>🏠 Smart Home IoT Dashboard</h1>
+
+    <p>
+        Safety & Environment Monitoring System
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+    <!-- ================================
+         System Status
+    ================================= -->
+
+    <div class="status">
+
+        <strong>System Status:</strong>
+
+        <span id="systemStatus">
+            Loading...
+        </span>
+
+    </div>
+
+
+    <!-- ================================
+         Sensor Cards
+    ================================= -->
+
+    <div class="cards">
+
+
+        <!-- Temperature -->
+
+        <div class="card">
+
+            <h3>🌡️ Temperature</h3>
+
+            <div class="value">
+
+                <span id="temperature">
+                    --
+                </span>
+
+                <span class="unit">
+                    °C
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Humidity -->
+
+        <div class="card">
+
+            <h3>💧 Humidity</h3>
+
+            <div class="value">
+
+                <span id="humidity">
+                    --
+                </span>
+
+                <span class="unit">
+                    %
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- IR Detection -->
+
+        <div class="card">
+
+            <h3>🔴 IR Detection</h3>
+
+            <div
+                class="value"
+                id="irDetection"
+            >
+                --
+            </div>
+
+        </div>
+
+
+        <!-- Flame -->
+
+        <div class="card">
+
+            <h3>🔥 Flame</h3>
+
+            <div
+                class="value"
+                id="flame"
+            >
+                --
+            </div>
+
+        </div>
+
+
+        <!-- Light -->
+
+        <div class="card">
+
+            <h3>💡 Light</h3>
+
+            <div class="value">
+
+                <span id="light">
+                    --
+                </span>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ================================
+         Actuator Control
+    ================================= -->
+
+    <div class="control-section">
+
+        <h2>🎛️ Actuator Control</h2>
+
+
+        <div class="control-grid">
+
+
+            <!-- Relay -->
+
+            <div class="control-card">
+
+                <h3>🔌 Relay</h3>
+
+                <p>
+                    Control Relay actuator
+                </p>
+
+                <div class="button-group">
+
+                    <button
+                        class="control-button on-button"
+                        onclick="sendCommand('relay', 'ON')"
+                    >
+                        ON
+                    </button>
+
+
+                    <button
+                        class="control-button off-button"
+                        onclick="sendCommand('relay', 'OFF')"
+                    >
+                        OFF
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Buzzer -->
+
+            <div class="control-card">
+
+                <h3>🔊 Buzzer</h3>
+
+                <p>
+                    Control Buzzer actuator
+                </p>
+
+                <div class="button-group">
+
+                    <button
+                        class="control-button on-button"
+                        onclick="sendCommand('buzzer', 'ON')"
+                    >
+                        ON
+                    </button>
+
+
+                    <button
+                        class="control-button off-button"
+                        onclick="sendCommand('buzzer', 'OFF')"
+                    >
+                        OFF
+                    </button>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <div
+            class="command-status"
+            id="commandStatus"
+        ></div>
+
+
+    </div>
+
+
+    <!-- ================================
+         Device Information
+    ================================= -->
+
+    <div class="footer">
+
+        Device:
+
+        <span id="device">
+            --
+        </span>
+
+        <br>
+
+        Last Update:
+
+        <span id="updated">
+            --
+        </span>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+
+// ========================================
+// API
+// ========================================
+
+const SENSOR_API =
+    "http://localhost:8000/api/sensors/latest";
+
+
+const COMMAND_API =
+    "http://localhost:8000/api/command";
+
+
+// ========================================
+// Load Sensor Data
+// ========================================
+
+async function loadSensorData() {
+
+    try {
+
+
+        const response =
+            await fetch(
+                SENSOR_API
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "API Error"
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        // ====================================
+        // Temperature
+        // ====================================
+
+        document.getElementById(
+            "temperature"
+        ).textContent =
+            data.temperature;
+
+
+        // ====================================
+        // Humidity
+        // ====================================
+
+        document.getElementById(
+            "humidity"
+        ).textContent =
+            data.humidity;
+
+
+        // ====================================
+        // Light
+        // ====================================
+
+        document.getElementById(
+            "light"
+        ).textContent =
+            data.light;
+
+
+        // ====================================
+        // Device
+        // ====================================
+
+        document.getElementById(
+            "device"
+        ).textContent =
+            data.device_id;
+
+
+        // ====================================
+        // Last Update
+        // ====================================
+
+        document.getElementById(
+            "updated"
+        ).textContent =
+            new Date(
+                data.received_at
+            ).toLocaleString();
+
+
+        // ====================================
+        // IR Detection
+        // ====================================
+
+        const ir =
+            document.getElementById(
+                "irDetection"
+            );
+
+
+        if (data.ir_detected) {
+
+            ir.textContent =
+                "DETECTED";
+
+            ir.className =
+                "value warning";
+
+        } else {
+
+            ir.textContent =
+                "CLEAR";
+
+            ir.className =
+                "value safe";
+
+        }
+
+
+        // ====================================
+        // Flame
+        // ====================================
+
+        const flame =
+            document.getElementById(
+                "flame"
+            );
+
+
+        if (data.flame) {
+
+            flame.textContent =
+                "DETECTED";
+
+            flame.className =
+                "value warning";
+
+        } else {
+
+            flame.textContent =
+                "SAFE";
+
+            flame.className =
+                "value safe";
+
+        }
+
+
+        // ====================================
+        // System Status
+        // ====================================
+
+        document.getElementById(
+            "systemStatus"
+        ).textContent =
+            "Connected";
+
+
+    }
+
+
+    catch (error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "systemStatus"
+        ).textContent =
+            "API Connection Error";
+
+    }
+
+}
+
+
+// ========================================
+// Send Actuator Command
+// ========================================
+
+async function sendCommand(
+    actuator,
+    command
+) {
+
+    const status =
+        document.getElementById(
+            "commandStatus"
+        );
+
+
+    status.textContent =
+        "Sending command...";
+
+
+    try {
+
+
+        const response =
+            await fetch(
+                COMMAND_API,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        device_id:
+                            "ESP32_01",
+
+                        actuator:
+                            actuator,
+
+                        command:
+                            command
+
+                    })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Command failed"
+            );
+
+        }
+
+
+        status.textContent =
+            `${actuator.toUpperCase()} ${command} command sent successfully`;
+
+
+        console.log(
+            "Command result:",
+            data
+        );
+
+
+    }
+
+
+    catch (error) {
+
+        console.error(error);
+
+
+        status.textContent =
+            "Command failed: " +
+            error.message;
+
+    }
+
+}
+
+
+// ========================================
+// Load Immediately
+// ========================================
+
+loadSensorData();
+
+
+// ========================================
+// Refresh Every 5 Seconds
+// ========================================
+
+setInterval(
+    loadSensorData,
+    5000
+);
+
+
+</script>
+
+
+</body>
+
+</html>
